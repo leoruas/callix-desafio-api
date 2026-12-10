@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Ponto de entrada da API.
  *
@@ -48,9 +49,13 @@ app.onError((err, c) => {
 })
 
 // Sobe o servidor HTTP do Node, entregando cada requisição para `app.fetch`.
-serve({ fetch: app.fetch, port: env.port }, (info) => {
-  console.log(`API rodando em http://localhost:${info.port}/api`)
-})
+// No Vercel isso não é necessário: a plataforma usa o `export default app` abaixo
+// como handler (a variável VERCEL é definida automaticamente lá).
+if (!process.env.VERCEL) {
+  serve({ fetch: app.fetch, port: env.port }, (info) => {
+    console.log(`API rodando em http://localhost:${info.port}/api`)
+  })
+}
 
 // Exportado para permitir testes com `app.request()` sem precisar de um servidor real.
 export default app
